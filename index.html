@@ -7,96 +7,245 @@
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
+    <svg hidden style="display: none" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="cooking-pot" viewBox="0 0 24 24">
+        <path d="M2 12h20" />
+        <path d="M20 12v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8" />
+        <path d="m4 8 16-4" />
+        <path
+          d="m8.86 6.78-.45-1.81a2 2 0 0 1 1.45-2.43l1.94-.48a2 2 0 0 1 2.43 1.46l.45 1.8"
+        />
+      </symbol>
+      <symbol id="image-plus" viewBox="0 0 24 24">
+        <path d="M16 5h6" />
+        <path d="M19 2v6" />
+        <path
+          d="M21 11.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7.5"
+        />
+        <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
+        <circle cx="9" cy="9" r="2" />
+      </symbol>
+      <symbol id="ellipsis" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="1" />
+        <circle cx="19" cy="12" r="1" />
+        <circle cx="5" cy="12" r="1" />
+      </symbol>
+      <symbol id="search" viewBox="0 0 24 24">
+        <path d="m21 21-4.34-4.34" />
+        <circle cx="11" cy="11" r="8" />
+      </symbol>
+      <symbol id="sliders-horizontal" viewBox="0 0 24 24">
+        <path d="M10 5H3" />
+        <path d="M12 19H3" />
+        <path d="M14 3v4" />
+        <path d="M16 17v4" />
+        <path d="M21 12h-9" />
+        <path d="M21 19h-5" />
+        <path d="M21 5h-7" />
+        <path d="M8 10v4" />
+        <path d="M8 12H3" />
+      </symbol>
+      <symbol id="heart" viewBox="0 0 24 24">
+        <path
+          d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"
+        />
+      </symbol>
+      <symbol id="pencil" viewBox="0 0 24 24">
+        <path
+          d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"
+        />
+        <path d="m15 5 4 4" />
+      </symbol>
+      <symbol id="trash-2" viewBox="0 0 24 24">
+        <path d="M10 11v6" />
+        <path d="M14 11v6" />
+        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
+        <path d="M3 6h18" />
+        <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+      </symbol>
+      <symbol id="arrow-left" viewBox="0 0 24 24">
+        <path d="m12 19-7-7 7-7" />
+        <path d="M19 12H5" />
+      </symbol>
+      <symbol id="carrot" viewBox="0 0 24 24">
+        <path
+          d="M15 16a1 1 0 0 0-7-7q-4 4-5.987 12.385a.5.5 0 0 0 .602.602Q11 20 15 16l-3-3"
+        />
+        <path d="M15 9q4 4 7 0-3-4-7 0 4-4 0-7-4 3 0 7" />
+        <path d="m8 15-2.58-2.58" />
+      </symbol>
+      <symbol id="list-ordered" viewBox="0 0 24 24">
+        <path d="M11 5h10" />
+        <path d="M11 12h10" />
+        <path d="M11 19h10" />
+        <path d="M4 4h1v5" />
+        <path d="M4 9h2" />
+        <path d="M6.5 20H3.4c0-1 2.6-1.925 2.6-3.5a1.5 1.5 0 0 0-2.6-1.02" />
+      </symbol>
+      <symbol id="x" viewBox="0 0 24 24">
+        <path d="M18 6 6 18" />
+        <path d="m6 6 12 12" />
+      </symbol>
+      <symbol id="camera" viewBox="0 0 24 24">
+        <path
+          d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z"
+        />
+        <circle cx="12" cy="13" r="3" />
+      </symbol>
+      <symbol id="soup" viewBox="0 0 24 24">
+        <path
+          d="M11.248 3c.273.1.808.53.747 1.36-.05.83-.938 1.2-.989 2.02-.06.78.333 1.24.727 1.62"
+        />
+        <path
+          d="M16.252 3c.268.1.794.53.745 1.36-.06.83-.923 1.2-.993 2.02-.05.78.338 1.24.725 1.62"
+        />
+        <path d="M19.5 12 22 6" />
+        <path
+          d="M4 12a1 1 0 0 0-.99 1.133A9 9 0 0 0 12 21a9 9 0 0 0 8.99-7.867A1 1 0 0 0 20 12z"
+        />
+        <path
+          d="M6.252 3c.268.1.794.53.745 1.36-.06.83-.923 1.2-.993 2.02-.05.78.338 1.24.735 1.62"
+        />
+        <path d="M7 21h10" />
+      </symbol>
+      <symbol id="salad" viewBox="0 0 24 24">
+        <path
+          d="M19.496 12a2.5 2.5 0 0 0 .399-2.214A2 2 0 0 0 20.32 6.5 2 2 0 0 0 19 3a2 2 0 0 0-1.5.68 2 2 0 0 0-3.287.424 2.5 2.5 0 0 0-3.189 2.06A3 3 0 0 0 12 12l4-4"
+        />
+        <path
+          d="M4 12a1 1 0 0 0-.99 1.133A9 9 0 0 0 12 21a9 9 0 0 0 8.99-7.867A1 1 0 0 0 20 12z"
+        />
+        <path d="M7 21h10" />
+        <path d="M9.85 6.907A3.5 3.5 0 0 0 5.05 12" />
+      </symbol>
+      <symbol id="utensils" viewBox="0 0 24 24">
+        <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" />
+        <path d="M7 2v20" />
+        <path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2zm0 0v7" />
+      </symbol>
+      <symbol id="package" viewBox="0 0 24 24">
+        <path
+          d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"
+        />
+        <path d="M12 22V12" />
+        <polyline points="3.29 7 12 12 20.71 7" />
+        <path d="m7.5 4.27 9 5.15" />
+      </symbol>
+    </svg>
+
     <section id="gate" hidden>
+      <span class="logo"
+        ><svg aria-hidden="true"><use href="#cooking-pot" /></svg
+      ></span>
       <h1>내 유아식 보관함</h1>
       <form id="login" hidden>
-        <label>이메일<input name="email" type="email" autocomplete="username" required /></label>
+        <label
+          >이메일<input
+            placeholder="name@example.com"
+            name="email"
+            type="email"
+            autocomplete="username"
+            required
+        /></label>
         <button class="button button-primary">로그인 링크 받기</button>
       </form>
       <p id="loginStatus" role="status"></p>
       <button id="resetSession" class="logout button" hidden>다시 연결</button>
     </section>
     <div class="app-frame" hidden>
-      <div id="account" hidden>
-        <button id="transfer" class="button" hidden>기존 기록 복사</button>
-        <button class="logout button">로그아웃</button>
-      </div>
       <header class="topbar">
         <div class="brand">
-          <span class="brand-mark" aria-hidden="true">●</span>
-          <span class="brand-name">유아식 아카이브</span>
+          <span class="logo"
+            ><svg aria-hidden="true"><use href="#cooking-pot" /></svg></span
+          >유아식 아카이브
         </div>
-        <div class="topbar-actions">
-          <button class="button button-primary" id="newRecipeButton" type="button">
-            캡처로 추가
-          </button>
-          <button class="button button-muted" id="exportButton" type="button">
-            <span class="button-icon" aria-hidden="true">↓</span>
-            내보내기
-          </button>
-          <label class="button button-muted file-button" for="importFile">
-            <span class="button-icon" aria-hidden="true">↑</span>
+        <button class="button button-primary" id="newRecipeButton">
+          <svg aria-hidden="true"><use href="#image-plus" /></svg> 캡처로 추가
+        </button>
+        <button
+          popovertarget="tools"
+          aria-label="보관함 관리"
+          title="보관함 관리"
+        >
+          <svg aria-hidden="true"><use href="#ellipsis" /></svg>
+        </button>
+        <div id="tools" popover>
+          <button id="exportButton">내보내기</button>
+          <button onclick="document.querySelector('#importFile').click()">
             가져오기
-          </label>
-          <input id="importFile" type="file" accept="application/json" />
+          </button>
+          <input id="importFile" type="file" accept="application/json" hidden />
+          <div id="account" hidden>
+            <button id="transfer" hidden>기존 기록 복사</button>
+            <button class="logout">로그아웃</button>
+          </div>
         </div>
       </header>
-
-      <section class="hero-strip" aria-labelledby="archiveTitle">
-        <p class="section-kicker">Recipe archive</p>
-        <h1 id="archiveTitle">캡처 속 레시피를<br />읽기 좋은 우리 집 기록으로</h1>
-        <p class="hero-copy">사진에서 옮긴 재료와 조리법, 아기 반응까지 한곳에서 차분하게 모아보세요.</p>
-      </section>
-
       <main class="workspace">
         <section class="library-panel" aria-label="저장된 유아식 목록">
           <div class="panel-header">
-            <div>
-              <p class="section-kicker">내 레시피</p>
-              <h2>저장된 메뉴</h2>
-            </div>
-            <strong id="resultCount" class="result-count">0개</strong>
+            <h1>내 레시피</h1>
+            <strong id="resultCount"></strong>
+            <button popovertarget="filters" aria-label="필터" title="필터">
+              <svg aria-hidden="true"><use href="#sliders-horizontal" /></svg>
+            </button>
           </div>
-
-          <div class="filter-panel" aria-label="레시피 검색 및 필터">
-            <div class="search-field">
-              <label for="searchInput">레시피 검색</label>
-              <div class="search-input-wrap">
-                <input id="searchInput" type="search" placeholder="재료, 메뉴, 태그로 찾기" />
-                <button class="search-button" id="searchButton" type="button">검색</button>
+          <div class="filter-panel">
+            <div class="search-input-wrap">
+              <input
+                id="searchInput"
+                type="search"
+                aria-label="레시피 검색"
+                placeholder="재료, 메뉴, 태그로 찾기"
+              />
+              <button
+                class="search-button"
+                id="searchButton"
+                type="button"
+                aria-label="검색"
+              >
+                <svg aria-hidden="true"><use href="#search" /></svg>
+              </button>
+            </div>
+            <div id="filters" popover>
+              <div class="select-filters">
+                <label>
+                  <span>유형</span>
+                  <select id="typeFilter">
+                    <option value="all">전체 유형</option>
+                    <option value="한그릇">한그릇</option>
+                    <option value="반찬">반찬</option>
+                    <option value="메인메뉴">메인메뉴</option>
+                    <option value="시판">시판</option>
+                  </select>
+                </label>
+                <label>
+                  <span>출처</span>
+                  <select id="sourceFilter">
+                    <option value="all">전체 출처</option>
+                    <option value="내 레시피">내 레시피</option>
+                    <option value="인스타그램">인스타그램</option>
+                    <option value="블로그">블로그</option>
+                    <option value="구매 링크">구매 링크</option>
+                  </select>
+                </label>
+              </div>
+              <div class="filter-toggles">
+                <label class="toggle-row">
+                  <input id="likedOnlyFilter" type="checkbox" />
+                  <span>반응 메모 있음</span>
+                </label>
               </div>
             </div>
-            <div class="select-filters">
-              <label>
-                <span>유형</span>
-                <select id="typeFilter">
-                  <option value="all">전체 유형</option>
-                  <option value="한그릇">한그릇</option>
-                  <option value="반찬">반찬</option>
-                  <option value="메인메뉴">메인메뉴</option>
-                  <option value="시판">시판</option>
-                </select>
-              </label>
-              <label>
-                <span>출처</span>
-                <select id="sourceFilter">
-                  <option value="all">전체 출처</option>
-                  <option value="내 레시피">내 레시피</option>
-                  <option value="인스타그램">인스타그램</option>
-                  <option value="블로그">블로그</option>
-                  <option value="구매 링크">구매 링크</option>
-                </select>
-              </label>
-            </div>
-            <div class="filter-toggles">
-              <label class="toggle-row">
-                <input id="likedOnlyFilter" type="checkbox" />
-                <span>반응 메모 있음</span>
-              </label>
-              <label class="toggle-row">
-                <input id="favoriteOnlyFilter" type="checkbox" />
-                <span>즐겨찾기</span>
-              </label>
+            <div class="tabs">
+              <button id="allRecipes">전체</button
+              ><label
+                ><input id="favoriteOnlyFilter" type="checkbox" /><svg
+                  aria-hidden="true"
+                >
+                  <use href="#heart" /></svg
+                >즐겨찾기</label
+              >
             </div>
           </div>
 
@@ -108,149 +257,240 @@
         </section>
 
         <section class="detail-panel" aria-label="레시피 상세">
-          <article class="recipe-detail" id="recipeDetail">
-            <div class="detail-empty">
-              <p class="section-kicker">Detail</p>
-              <h2>레시피를 선택하세요</h2>
-              <p>왼쪽 목록에서 메뉴를 고르면 재료, 방법, 구매 링크를 한 번에 볼 수 있어요.</p>
-            </div>
-          </article>
+          <article class="recipe-detail" id="recipeDetail"></article>
 
-          <dialog class="editor-modal" id="editorModal" aria-labelledby="formTitle">
+          <dialog
+            class="editor-modal"
+            id="editorModal"
+            aria-labelledby="formTitle"
+          >
             <div class="modal-card">
               <div class="modal-header">
                 <div>
-                  <span class="section-kicker">사진으로 기록</span>
                   <h2 id="formTitle">캡처로 레시피 기록</h2>
                 </div>
-                <button class="icon-button" id="closeModalButton" type="button" aria-label="닫기">×</button>
+                <button
+                  class="icon-button"
+                  id="closeModalButton"
+                  type="button"
+                  aria-label="닫기"
+                >
+                  <svg aria-hidden="true"><use href="#x" /></svg>
+                </button>
               </div>
-            <form class="recipe-form" id="recipeForm">
-              <input id="recipeId" type="hidden" />
+              <form class="recipe-form" id="recipeForm">
+                <input id="recipeId" type="hidden" />
 
-              <section class="flow-section capture-section">
-                <div class="flow-heading">
-                  <span class="step-index">1</span>
-                  <div>
-                    <h3>레시피 캡처 선택</h3>
-                    <p>재료와 조리법이 선명하게 보이는 사진을 올려주세요.</p>
+                <section class="flow-section capture-section">
+                  <div class="flow-heading">
+                    <span class="step-index">1</span>
+                    <div>
+                      <h3>레시피 캡처 선택</h3>
+                      <p>재료와 조리법이 선명하게 보이는 사진을 올려주세요.</p>
+                    </div>
                   </div>
-                </div>
-                <label class="capture-upload" for="captureFileInput" tabindex="0" role="button">
-                  <span class="capture-drop">
-                    <span class="upload-mark" aria-hidden="true">＋</span>
-                    <strong>스크린캡처 선택</strong>
-                    <small>PNG, JPG, WebP · 최대 8MB</small>
-                  </span>
-                </label>
-                <input id="captureFileInput" class="capture-file-input" type="file" accept="image/png,image/jpeg,image/webp" />
-                <figure id="capturePreview" class="capture-preview" hidden>
-                  <img id="capturePreviewImage" alt="업로드한 레시피 캡처 미리보기" />
-                  <figcaption id="capturePreviewName"></figcaption>
-                </figure>
-                <button class="button button-primary ai-action" id="analyzeButton" type="button" disabled>AI로 레시피 읽기</button>
-                <small class="analysis-notice">분석 시 사진 전체가 OpenAI로 전송되며 API 요금이 발생할 수 있어요.</small>
-                <span id="analysisStatus" class="import-status" role="status"></span>
+                  <label
+                    class="capture-upload"
+                    for="captureFileInput"
+                    tabindex="0"
+                    role="button"
+                  >
+                    <span class="capture-drop">
+                      <span class="upload-mark" aria-hidden="true"
+                        ><svg aria-hidden="true"><use href="#image-plus" /></svg
+                      ></span>
+                      <strong>스크린캡처 선택</strong>
+                      <small>PNG, JPG, WebP · 최대 8MB</small>
+                    </span>
+                  </label>
+                  <input
+                    id="captureFileInput"
+                    class="capture-file-input"
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                  />
+                  <figure id="capturePreview" class="capture-preview" hidden>
+                    <img
+                      id="capturePreviewImage"
+                      alt="업로드한 레시피 캡처 미리보기"
+                    />
+                    <figcaption id="capturePreviewName"></figcaption>
+                  </figure>
+                  <button
+                    class="button button-primary ai-action"
+                    id="analyzeButton"
+                    type="button"
+                    disabled
+                  >
+                    AI로 레시피 읽기
+                  </button>
+                  <small class="analysis-notice"
+                    >분석 시 사진 전체가 OpenAI로 전송되며 API 요금이 발생할 수
+                    있어요.</small
+                  >
+                  <span
+                    id="analysisStatus"
+                    class="import-status"
+                    role="status"
+                  ></span>
 
-                <details class="compact-details raw-review">
-                  <summary>추출된 원문 확인·수정</summary>
-                  <div class="details-body">
-                    <textarea id="rawTextInput" rows="5" placeholder="레시피 원문"></textarea>
-                    <button class="button button-muted" id="parseButton" type="button">수정한 원문 다시 정리</button>
+                  <details class="compact-details raw-review">
+                    <summary>추출된 원문 확인·수정</summary>
+                    <div class="details-body">
+                      <textarea
+                        id="rawTextInput"
+                        rows="5"
+                        placeholder="레시피 원문"
+                      ></textarea>
+                      <button
+                        class="button button-muted"
+                        id="parseButton"
+                        type="button"
+                      >
+                        수정한 원문 다시 정리
+                      </button>
+                    </div>
+                  </details>
+                </section>
+
+                <button type="button" id="manual">직접 입력하기</button>
+                <section class="flow-section recipe-section">
+                  <div class="flow-heading">
+                    <span class="step-index">2</span>
+                    <div>
+                      <h3>정리된 레시피 확인</h3>
+                      <p>사진과 재료의 양, 단위, 시간을 대조해 주세요.</p>
+                    </div>
+                  </div>
+
+                  <label>
+                    <span class="field-label">제목</span>
+                    <input
+                      id="titleInput"
+                      type="text"
+                      required
+                      placeholder="예: 소고기 단호박 진밥"
+                    />
+                  </label>
+
+                  <div class="form-grid">
+                    <label>
+                      <span class="field-label">유형</span>
+                      <select id="typeInput" required>
+                        <option value="한그릇">한그릇</option>
+                        <option value="반찬">반찬</option>
+                        <option value="메인메뉴">메인메뉴</option>
+                        <option value="시판">시판</option>
+                      </select>
+                    </label>
+                    <label>
+                      <span class="field-label">출처</span>
+                      <select id="sourceInput" required>
+                        <option value="내 레시피">내 레시피</option>
+                        <option value="인스타그램">인스타그램</option>
+                        <option value="블로그">블로그</option>
+                        <option value="구매 링크">구매 링크</option>
+                      </select>
+                    </label>
+                  </div>
+
+                  <label>
+                    <span class="field-label">재료</span>
+                    <textarea
+                      id="ingredientsInput"
+                      rows="5"
+                      placeholder="쌀 40g&#10;소고기 20g&#10;단호박 30g"
+                    ></textarea>
+                  </label>
+
+                  <label>
+                    <span class="field-label">만드는 방법</span>
+                    <textarea
+                      id="stepsInput"
+                      rows="6"
+                      placeholder="1. 재료를 잘게 다진다.&#10;2. 쌀과 함께 충분히 끓인다."
+                    ></textarea>
+                  </label>
+                </section>
+
+                <details class="compact-details optional-details">
+                  <summary>
+                    <span>추가 정보</span>
+                    <small>원본 링크, 구매 링크, 반응 메모, 태그</small>
+                  </summary>
+                  <div class="details-body optional-fields">
+                    <label>
+                      <span class="field-label">원본 링크</span>
+                      <input
+                        id="sourceUrlInput"
+                        type="url"
+                        placeholder="https://www.instagram.com/..."
+                      />
+                    </label>
+
+                    <div class="link-fallback">
+                      <div>
+                        <strong>링크에서 가져오기</strong>
+                        <p>캡처가 없을 때 사용할 수 있는 보조 기능입니다.</p>
+                      </div>
+                      <div class="import-actions">
+                        <button
+                          class="button button-muted"
+                          id="importLinkButton"
+                          type="button"
+                        >
+                          링크 내용 정리
+                        </button>
+                        <span
+                          id="importStatus"
+                          class="import-status"
+                          role="status"
+                        ></span>
+                      </div>
+                    </div>
+
+                    <label>
+                      <span class="field-label">구매 링크</span>
+                      <textarea
+                        id="purchaseLinksInput"
+                        rows="3"
+                        placeholder="쿠팡 https://...&#10;오아시스 https://..."
+                      ></textarea>
+                    </label>
+
+                    <label>
+                      <span class="field-label">아기 반응 메모</span>
+                      <textarea
+                        id="preferenceInput"
+                        rows="3"
+                        placeholder="예: 잘 먹음, 단호박은 조금 남김"
+                      ></textarea>
+                    </label>
+
+                    <label>
+                      <span class="field-label">태그</span>
+                      <input
+                        id="tagsInput"
+                        type="text"
+                        placeholder="소고기, 단호박, 완료기"
+                      />
+                    </label>
                   </div>
                 </details>
-              </section>
 
-              <section class="flow-section recipe-section">
-                <div class="flow-heading">
-                  <span class="step-index">2</span>
-                  <div>
-                    <h3>정리된 레시피 확인</h3>
-                    <p>사진과 재료의 양, 단위, 시간을 대조해 주세요.</p>
-                  </div>
+                <div class="form-actions">
+                  <button
+                    class="button button-muted"
+                    id="resetButton"
+                    type="button"
+                  >
+                    초기화
+                  </button>
+                  <button class="button button-primary" type="submit">
+                    이 기기에 저장
+                  </button>
                 </div>
-
-                <label>
-                  <span class="field-label">제목</span>
-                  <input id="titleInput" type="text" required placeholder="예: 소고기 단호박 진밥" />
-                </label>
-
-                <div class="form-grid">
-                  <label>
-                    <span class="field-label">유형</span>
-                    <select id="typeInput" required>
-                      <option value="한그릇">한그릇</option>
-                      <option value="반찬">반찬</option>
-                      <option value="메인메뉴">메인메뉴</option>
-                      <option value="시판">시판</option>
-                    </select>
-                  </label>
-                  <label>
-                    <span class="field-label">출처</span>
-                    <select id="sourceInput" required>
-                      <option value="내 레시피">내 레시피</option>
-                      <option value="인스타그램">인스타그램</option>
-                      <option value="블로그">블로그</option>
-                      <option value="구매 링크">구매 링크</option>
-                    </select>
-                  </label>
-                </div>
-
-                <label>
-                  <span class="field-label">재료</span>
-                  <textarea id="ingredientsInput" rows="5" placeholder="쌀 40g&#10;소고기 20g&#10;단호박 30g"></textarea>
-                </label>
-
-                <label>
-                  <span class="field-label">만드는 방법</span>
-                  <textarea id="stepsInput" rows="6" placeholder="1. 재료를 잘게 다진다.&#10;2. 쌀과 함께 충분히 끓인다."></textarea>
-                </label>
-              </section>
-
-              <details class="compact-details optional-details">
-                <summary>
-                  <span>추가 정보</span>
-                  <small>원본 링크, 구매 링크, 반응 메모, 태그</small>
-                </summary>
-                <div class="details-body optional-fields">
-                  <label>
-                    <span class="field-label">원본 링크</span>
-                    <input id="sourceUrlInput" type="url" placeholder="https://www.instagram.com/..." />
-                  </label>
-
-                  <div class="link-fallback">
-                    <div>
-                      <strong>링크에서 가져오기</strong>
-                      <p>캡처가 없을 때 사용할 수 있는 보조 기능입니다.</p>
-                    </div>
-                    <div class="import-actions">
-                      <button class="button button-muted" id="importLinkButton" type="button">링크 내용 정리</button>
-                      <span id="importStatus" class="import-status" role="status"></span>
-                    </div>
-                  </div>
-
-                  <label>
-                    <span class="field-label">구매 링크</span>
-                    <textarea id="purchaseLinksInput" rows="3" placeholder="쿠팡 https://...&#10;오아시스 https://..."></textarea>
-                  </label>
-
-                  <label>
-                    <span class="field-label">아기 반응 메모</span>
-                    <textarea id="preferenceInput" rows="3" placeholder="예: 잘 먹음, 단호박은 조금 남김"></textarea>
-                  </label>
-
-                  <label>
-                    <span class="field-label">태그</span>
-                    <input id="tagsInput" type="text" placeholder="소고기, 단호박, 완료기" />
-                  </label>
-                </div>
-              </details>
-
-              <div class="form-actions">
-                <button class="button button-muted" id="resetButton" type="button">초기화</button>
-                <button class="button button-primary" type="submit">이 기기에 저장</button>
-              </div>
-            </form>
+              </form>
             </div>
           </dialog>
         </section>
@@ -260,7 +500,8 @@
     <template id="recipeItemTemplate">
       <article class="recipe-item">
         <button class="recipe-select" type="button">
-          <span class="item-main">
+          <span class="thumb"></span
+          ><span class="item-main">
             <span class="item-badges">
               <span class="type-tag"></span>
               <span class="guest-badge"></span>
@@ -271,7 +512,9 @@
           </span>
           <span class="item-date"></span>
         </button>
-        <button class="heart-mark" type="button" aria-label="즐겨찾기">♡</button>
+        <button class="heart-mark" type="button" aria-label="즐겨찾기">
+          ♡
+        </button>
       </article>
     </template>
 

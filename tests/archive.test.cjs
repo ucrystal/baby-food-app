@@ -6,8 +6,9 @@ const vm = require("node:vm");
 function boot(protocol) {
   const nodes = new Map();
   const document = {
+    body: { classList: { remove() {} } },
     querySelector(key) {
-      if (!nodes.has(key)) nodes.set(key, { addEventListener() {}, hidden: true });
+      if (!nodes.has(key)) nodes.set(key, { addEventListener() {}, setAttribute() {}, classList: { toggle() {} }, hidden: true });
       return nodes.get(key);
     }
   };

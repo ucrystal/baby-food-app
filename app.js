@@ -255,7 +255,13 @@ function getFormData() {
   };
 }
 
+document.querySelector("#manual").addEventListener("click", () => {
+  elements.form.classList.remove("start");
+  elements.title.focus();
+});
+
 function fillForm(recipe) {
+  elements.form.classList.remove("start");
   elements.recipeId.value = recipe.id;
   elements.formTitle.textContent = "레시피 수정";
   elements.title.value = recipe.title;
@@ -281,6 +287,7 @@ function fillForm(recipe) {
 
 function resetForm() {
   elements.form.reset();
+  elements.form.classList.add("start");
   delete elements.rawText.dataset.original;
   delete elements.rawText.dataset.review;
   elements.recipeId.value = "";
@@ -316,6 +323,7 @@ function showCapturePreview(file) {
   elements.capturePreviewName.textContent = "";
   setAnalysisStatus("");
   if (!file) return;
+  elements.form.classList.remove("start");
   const previewUrl = URL.createObjectURL(file);
   elements.capturePreviewImage.src = previewUrl;
   elements.capturePreviewImage.dataset.previewUrl = previewUrl;
@@ -450,7 +458,49 @@ function render() {
   renderDetail(state.recipes.find((recipe) => recipe.id === state.selectedId));
 }
 
+const allRecipes = document.querySelector("#allRecipes");
+allRecipes.addEventListener("click", () => {
+  elements.favoriteOnlyFilter.checked = state.favoriteOnly = false;
+  render();
+});
+
+const thumbnails = new Map();
+const visiblePhotos = typeof IntersectionObserver === "undefined" ? null : new IntersectionObserver(entries => {
+  for (const {target, isIntersecting} of entries) {
+    if (!isIntersecting || !target.isConnected) continue;
+    visiblePhotos.unobserve(target);
+    const key = target.dataset.key;
+    if (!thumbnails.has(key)) {
+      thumbnails.set(key, photoStore("get", key).then(file => {
+        const url = URL.createObjectURL(file);
+        if (!thumbnails.has(key)) URL.revokeObjectURL(url);
+        return url;
+      }));
+    }
+    thumbnails.get(key).then(url => {
+      if (!target.isConnected) return;
+      const image = new Image();
+      image.alt = "";
+      image.src = url;
+      target.replaceChildren(image);
+    }).catch(() => thumbnails.delete(key));
+  }
+});
+
 function renderList(recipes) {
+  visiblePhotos?.disconnect();
+  const keys = new Set(state.recipes.map(r => r.photoKey));
+  for (const [key, url] of thumbnails) {
+    if (keys.has(key)) continue;
+    thumbnails.delete(key);
+    url.then(value => URL.revokeObjectURL(value)).catch(() => {});
+  }
+  allRecipes.setAttribute("aria-pressed", !state.favoriteOnly);
+  document.querySelector('[popovertarget="filters"]').classList.toggle("filtered", state.likedOnly || state.sourceFilter !== "all" || state.typeFilter !== "all");
+  if (!recipes.length) document.body.classList.remove("reading");
+  elements.emptyState.innerHTML = state.recipes.length
+    ? "<strong>조건에 맞는 레시피가 없어요.</strong><p>검색어나 필터를 바꿔보세요.</p>"
+    : "<strong>첫 레시피를 담아보세요</strong><p>캡처로 추가하거나 직접 입력할 수 있어요.</p>";
   elements.recipeList.innerHTML = "";
   elements.resultCount.textContent = `${recipes.length}개`;
   elements.emptyState.hidden = recipes.length > 0;
@@ -471,11 +521,19 @@ function renderList(recipes) {
     node.querySelector(".item-tags").textContent = recipe.tags.map((tag) => `#${tag}`).join(" ");
     node.querySelector(".item-date").textContent = formatDate(recipe.updatedAt);
     const heartButton = node.querySelector(".heart-mark");
-    heartButton.textContent = recipe.favorite ? "♥" : "♡";
+    heartButton.innerHTML = '<svg aria-hidden="true"><use href="#heart"/></svg>';
+    const thumb = node.querySelector(".thumb");
+    thumb.innerHTML = ({반찬:'<svg aria-hidden="true"><use href="#salad"/></svg>', 시판:'<svg aria-hidden="true"><use href="#package"/></svg>', 메인메뉴:'<svg aria-hidden="true"><use href="#utensils"/></svg>'})[recipe.type] || '<svg aria-hidden="true"><use href="#soup"/></svg>';
+    if (recipe.photoKey && visiblePhotos) {
+      thumb.dataset.key = recipe.photoKey;
+      visiblePhotos.observe(thumb);
+    }
     heartButton.setAttribute("aria-label", recipe.favorite ? "즐겨찾기 해제" : "즐겨찾기 등록");
     node.querySelector(".recipe-select").addEventListener("click", () => {
       state.selectedId = recipe.id;
+      document.body.classList.add("reading");
       render();
+      if (matchMedia("(max-width: 760px)").matches) window.scrollTo(0, 0);
     });
     heartButton.addEventListener("click", () => toggleFavorite(recipe.id));
     elements.recipeList.append(node);
@@ -485,7 +543,7 @@ function renderList(recipes) {
 function renderLineList(text, className, fallback) {
   const marker = className === "step-list" ? /^(?:\d+(?:\.(?!\d)|\))|[-•])\s*/ : /^[-•]\s*/;
   const lines = String(text || "")
-    .split(/\n+/)
+    .split(className === "step-list" ? /\n+|(?<=다\.)\s+/ : /\n+|,\s+(?!\d{3})/)
     .map((line) => line.trim())
     .filter(Boolean)
     .map((line) => line.replace(marker, ""));
@@ -493,7 +551,7 @@ function renderLineList(text, className, fallback) {
   if (!lines.length) return `<p>${escapeHtml(fallback)}</p>`;
   const tagName = className === "step-list" ? "ol" : "ul";
   return `<${tagName} class="${className}">${lines
-    .map((line) => `<li>${escapeHtml(line)}</li>`)
+    .map(line => className === "step-list" ? `<li>${escapeHtml(line)}</li>` : `<li><label><input type="checkbox"><span>${escapeHtml(line)}</span></label></li>`)
     .join("")}</${tagName}>`;
 }
 
@@ -503,17 +561,14 @@ function renderDetail(recipe) {
   if (!recipe) {
     elements.recipeDetail.innerHTML = `
       <div class="detail-empty">
-        <p class="section-kicker">Detail</p>
-        <h2>레시피를 선택하세요</h2>
-        <p>왼쪽 목록에서 메뉴를 고르면 재료, 방법, 구매 링크를 한 번에 볼 수 있어요.</p>
-      </div>
+        <svg aria-hidden="true"><use href="#cooking-pot"/></svg><h2>선택한 레시피가 없어요</h2></div>
     `;
     return;
   }
 
   const purchaseLinks = parsePurchaseLinks(recipe.purchaseLinks);
   elements.recipeDetail.innerHTML = `
-    <div class="detail-header">
+    <button id="back"><svg aria-hidden="true"><use href="#arrow-left"/></svg> 내 레시피</button><div class="detail-header">
       <div class="detail-title-group">
         <div class="badge-row">
           <span class="badge type-${escapeHtml(recipe.type)}">${escapeHtml(recipe.type)}</span>
@@ -523,16 +578,16 @@ function renderDetail(recipe) {
         <div class="tag-row">${recipe.tags.map((tag) => `<span class="tag">#${escapeHtml(tag)}</span>`).join("")}</div>
       </div>
       <div class="detail-actions">
-        <button class="icon-button" id="editSelectedButton" type="button" title="수정" aria-label="레시피 수정">✎</button>
-        <button class="icon-button danger" id="deleteSelectedButton" type="button" title="삭제" aria-label="레시피 삭제">×</button>
+        <button class="icon-button" id="editSelectedButton" type="button" title="수정" aria-label="레시피 수정"><svg aria-hidden="true"><use href="#pencil"/></svg></button>
+        <button class="icon-button danger" id="deleteSelectedButton" type="button" title="삭제" aria-label="레시피 삭제"><svg aria-hidden="true"><use href="#trash-2"/></svg></button>
       </div>
     </div>
     <section class="detail-section">
-      <h3>재료</h3>
+      <h3><svg aria-hidden="true"><use href="#carrot"/></svg>재료</h3>
       ${renderLineList(recipe.ingredients, "ingredient-list", "재료 메모 없음")}
     </section>
     <section class="detail-section">
-      <h3>만드는 방법</h3>
+      <h3><svg aria-hidden="true"><use href="#list-ordered"/></svg>만드는 방법</h3>
       ${renderLineList(recipe.steps, "step-list", "조리 방법 메모 없음")}
     </section>
     ${recipe.photoKey ? '<details class="detail-section original-photo"><summary>원본 사진</summary></details>' : ""}
@@ -556,6 +611,7 @@ function renderDetail(recipe) {
     }
   `;
 
+  document.querySelector("#back").onclick = () => document.body.classList.remove("reading");
   const panel = elements.recipeDetail.querySelector(".original-photo");
   if (panel) panel.ontoggle = () => displayOriginal(panel, recipe.photoKey);
   document.querySelector("#editSelectedButton").addEventListener("click", () => fillForm(recipe));
@@ -583,6 +639,7 @@ async function deleteRecipe(id) {
     await persist(state.recipes.filter(recipe => recipe.id !== id));
   } catch (e) { return alert(e.message); }
   state.selectedId = "";
+  document.body.classList.remove("reading");
   render();
   if (target.photoKey) photoStore("delete", target.photoKey).catch(() => alert("원본 사진 삭제 실패"));
   if (elements.recipeId.value === id) resetForm();
