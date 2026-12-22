@@ -49,7 +49,7 @@ const sampleRecipes = [
 ];
 
 const state = {
-  recipes: loadRecipes(),
+  recipes: cloudEnabled ? [] : loadRecipes(),
   selectedId: "",
   query: "",
   typeFilter: "all",
@@ -94,8 +94,8 @@ const elements = {
   searchButton: document.querySelector("#searchButton"),
   importLinkButton: document.querySelector("#importLinkButton"),
   importStatus: document.querySelector("#importStatus"),
-  runOcrButton: document.querySelector("#runOcrButton"),
-  ocrStatus: document.querySelector("#ocrStatus"),
+  analyzeButton: document.querySelector("#analyzeButton"),
+  analysisStatus: document.querySelector("#analysisStatus"),
   parseButton: document.querySelector("#parseButton"),
   rawReview: document.querySelector(".raw-review"),
   optionalDetails: document.querySelector(".optional-details"),
@@ -118,8 +118,17 @@ function loadRecipes() {
   }
 }
 
-function saveRecipes() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state.recipes));
+let saving = false;
+async function persist(next) {
+  if (saving) throw Error("저장 중입니다. 잠시 후 다시 시도해 주세요.");
+  saving = true;
+  try {
+    if (cloudEnabled) await writeArchive(next);
+    else localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    state.recipes = next;
+  } finally {
+    saving = false;
+  }
 }
 
 function detectSource(url) {
@@ -142,9 +151,9 @@ function setImportStatus(message, tone = "muted") {
   elements.importStatus.dataset.tone = tone;
 }
 
-function setOcrStatus(message, tone = "muted") {
-  elements.ocrStatus.textContent = message;
-  elements.ocrStatus.dataset.tone = tone;
+function setAnalysisStatus(message, tone = "muted") {
+  elements.analysisStatus.textContent = message;
+  elements.analysisStatus.dataset.tone = tone;
 }
 
 function parseRawText(rawText) {
@@ -159,22 +168,27 @@ function parseRawText(rawText) {
   let section = "";
 
   lines.forEach((line) => {
-    const compact = line.replace(/\s/g, "");
-    if (/^(재료|준비물|ingredients?)[:：]?/i.test(compact)) {
-      section = "ingredients";
-      return;
-    }
-    if (/^(방법|만드는법|조리|레시피|steps?|recipe)[:：]?/i.test(compact)) {
-      section = "steps";
-      return;
+    if (/^#\S+\s+#|^\d+\s*월\s*\d+\s*일$|^회원님의 생각/.test(line)) return;
+    line = line.replace(/^(?:[^\p{L}\d]+|\d{1,2}\s+)(?=(?:재료|양념)\s*[:：])/u, "");
+    const heading = line.match(/^(재료|양념|준비물|ingredients?|방법|만드는\s*(?:법|방법)|조리(?:\s*방법)?|레시피|steps?|recipe)\s*(?:[:：]\s*(.*))?$/i);
+    if (heading) {
+      section = /^(재료|양념|준비물|ingredients?)/i.test(heading[1]) ? "ingredients" : "steps";
+      line = heading[1] === "양념" ? line : heading[2] || "";
+      if (!line) return;
     }
 
     const looksLikeStep =
       /^(\d+[\).]|[①-⑳]|-|•)/.test(line) ||
       /(끓|볶|섞|데치|자르|다지|익히|굽|찜|넣|불|완성)/.test(line);
-    const looksLikeIngredient = /(\d+\s?(g|ml|개|큰술|작은술|스푼)|적당량|소량)/i.test(line);
+    const looksLikeIngredient = /(\d+\s?(g|ml|개|큰술|작은술|스푼|꼬집|마리|티스푼)|적당량|소량)/i.test(line);
+    if (/^\d+(?:\.(?!\d)|\))/.test(line)) section = "steps";
 
-    if (section === "ingredients" || looksLikeIngredient) {
+    const unmarkedAmounts = /\D\d+\s+[가-힣]+\s*\d+$/.test(line) && !looksLikeStep;
+    if (section === "ingredients" || (!section && (looksLikeIngredient || unmarkedAmounts))) {
+      if (ingredientLines.length && /^\d+(?:\.\d+)?\s*(?:g|ml)$/i.test(line)) {
+        ingredientLines[ingredientLines.length - 1] += " " + line;
+        return;
+      }
       ingredientLines.push(line.replace(/^[-•]\s*/, ""));
       return;
     }
@@ -194,9 +208,7 @@ function parseRawText(rawText) {
   return {
     title: titleCandidates[0] || "",
     ingredients: ingredientLines.join("\n"),
-    steps: stepLines
-      .map((line, index) => (/^\d+[\).]/.test(line) ? line : `${index + 1}. ${line}`))
-      .join("\n"),
+    steps: stepLines.join("\n"),
   };
 }
 
@@ -222,6 +234,10 @@ function getFormData() {
   return {
     id: existing?.id || crypto.randomUUID(),
     title: elements.title.value.trim(),
+    photoKey: existing?.photoKey,
+    review: elements.rawText.dataset.review || "",
+    transcript: elements.rawText.dataset.original || "",
+    rawText: elements.rawText.value,
     type: elements.type.value,
     source: elements.source.value,
     sourceUrl: elements.sourceUrl.value.trim(),
@@ -251,7 +267,10 @@ function fillForm(recipe) {
   elements.purchaseLinks.value = recipe.purchaseLinks;
   elements.preference.value = recipe.preference;
   elements.tags.value = recipe.tags.join(", ");
-  elements.rawText.value = "";
+  elements.rawText.dataset.review = recipe.review || "";
+  elements.rawText.dataset.original = recipe.transcript || "";
+  elements.rawText.value = recipe.rawText ?? recipe.transcript ?? "";
+  elements.rawReview.open = false;
   elements.optionalDetails.open = Boolean(
     recipe.sourceUrl || recipe.purchaseLinks || recipe.preference || recipe.tags.length,
   );
@@ -262,36 +281,46 @@ function fillForm(recipe) {
 
 function resetForm() {
   elements.form.reset();
+  delete elements.rawText.dataset.original;
+  delete elements.rawText.dataset.review;
   elements.recipeId.value = "";
   elements.formTitle.textContent = "캡처로 레시피 기록";
   elements.type.value = "한그릇";
   elements.source.value = "내 레시피";
   setImportStatus("");
-  setOcrStatus("");
+  setAnalysisStatus("");
   elements.rawReview.open = false;
   elements.optionalDetails.open = false;
   clearCapturePreview();
 }
 
 function clearCapturePreview() {
+  elements.captureFile.value = "";
+  showCapturePreview(null);
+}
+
+const analysisAvailable = cloudEnabled || ["localhost", "127.0.0.1"].includes(location.hostname) && location.protocol === "http:";
+let activeAnalysis;
+
+function showCapturePreview(file) {
+  activeAnalysis?.abort();
+  activeAnalysis = null;
+  elements.analyzeButton.disabled = !file || !analysisAvailable;
+  elements.form.querySelector('[type="submit"]').disabled = false;
   if (elements.capturePreviewImage.dataset.previewUrl) {
     URL.revokeObjectURL(elements.capturePreviewImage.dataset.previewUrl);
   }
-  elements.captureFile.value = "";
   elements.capturePreview.hidden = true;
   elements.capturePreviewImage.removeAttribute("src");
   elements.capturePreviewImage.dataset.previewUrl = "";
   elements.capturePreviewName.textContent = "";
-  setOcrStatus("");
-}
-
-function showCapturePreview(file) {
-  clearCapturePreview();
+  setAnalysisStatus("");
   if (!file) return;
   const previewUrl = URL.createObjectURL(file);
   elements.capturePreviewImage.src = previewUrl;
   elements.capturePreviewImage.dataset.previewUrl = previewUrl;
-  elements.capturePreviewName.textContent = `${file.name} · 캡처에서 텍스트 추출 버튼을 눌러 OCR을 실행하세요.`;
+  elements.capturePreviewName.textContent = file.name;
+  if (!analysisAvailable) setAnalysisStatus("이 사이트에는 AI 서버가 연결되지 않았습니다. 직접 입력은 가능합니다.", "error");
   elements.capturePreview.hidden = false;
 }
 
@@ -304,46 +333,64 @@ function readFileAsDataUrl(file) {
   });
 }
 
-async function extractWithServer(file) {
+async function analyzePhoto(file, signal) {
   const image = await readFileAsDataUrl(file);
-  const response = await fetch("/api/ocr", {
-    method: "POST",
+  if (cloudEnabled) {
+    const { data, error } = await cloud.functions.invoke("analyze", { body: { image }, signal });
+    if (error?.context?.status === 503) {
+      throw Error("AI 키가 설정되지 않았어요. 사진과 제목만으로도 저장할 수 있어요.");
+    }
+    if (error) throw Error("AI 분석에 실패했습니다. 연결 및 함수 설정을 확인해 주세요.");
+    return data;
+  }
+  const response = await fetch("/api/analyze", {
+    method: "POST", signal,
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ image, filename: file.name }),
+    body: JSON.stringify({ image }),
   });
-  const contentType = response.headers.get("content-type") || "";
-  if (!contentType.includes("application/json")) {
-    throw new Error("OCR 서버를 사용할 수 없습니다.");
+  if (!response.headers.get("content-type")?.includes("application/json")) {
+    throw new Error("AI 서버에 연결할 수 없습니다.");
   }
   const payload = await response.json();
-  if (!response.ok) throw new Error(payload.error || "OCR을 실행하지 못했습니다.");
+  if (!response.ok) throw new Error(payload.error || "분석에 실패했습니다.");
   return payload;
 }
 
-async function extractInBrowser(file) {
-  if (!window.Tesseract) {
-    throw new Error("브라우저 OCR을 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.");
-  }
+function photoStore(method, key, file) {
+  return cloudEnabled ? remotePhoto(method, key, file) : localPhoto(method, key, file);
+}
 
-  let worker;
-  try {
-    worker = await window.Tesseract.createWorker("kor+eng", 1, {
-      logger(message) {
-        if (message.status !== "recognizing text") return;
-        const progress = Math.round((message.progress || 0) * 100);
-        setOcrStatus(`사진의 글자를 읽는 중입니다. ${progress}%`, "muted");
-      },
-    });
-    const result = await worker.recognize(file);
-    const rawText = result.data.text.trim();
-    if (!rawText) throw new Error("사진에서 텍스트를 찾지 못했습니다.");
-    return {
-      rawText,
-      recipe: parseRawText(rawText),
-      message: "사진에서 찾은 내용을 채웠습니다.",
+function localPhoto(method, key, file) {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open("babyFoodPhotos", 1);
+    request.onupgradeneeded = () => request.result.createObjectStore("photos");
+    request.onerror = () => reject(request.error);
+    request.onsuccess = () => {
+      const db = request.result;
+      const tx = db.transaction("photos", method === "get" ? "readonly" : "readwrite");
+      const store = tx.objectStore("photos");
+      const operation = method === "put" ? store.put(file, key) : store[method](key);
+      tx.oncomplete = () => resolve(operation.result);
+      tx.onabort = () => reject(tx.error);
+      db.close();
     };
-  } finally {
-    if (worker) await worker.terminate();
+  });
+}
+
+let originalUrl;
+async function displayOriginal(panel, key) {
+  if (!panel.open || panel.querySelector("img")) return;
+  try {
+    const file = await photoStore("get", key);
+    if (!file) throw new Error();
+    if (!panel.isConnected || panel.querySelector("img")) return;
+    const image = new Image();
+    image.alt = "레시피 원본";
+    originalUrl = URL.createObjectURL(file);
+    image.src = originalUrl;
+    panel.append(image);
+  } catch {
+    panel.textContent = "원본 사진을 불러오지 못했습니다.";
   }
 }
 
@@ -436,11 +483,12 @@ function renderList(recipes) {
 }
 
 function renderLineList(text, className, fallback) {
+  const marker = className === "step-list" ? /^(?:\d+(?:\.(?!\d)|\))|[-•])\s*/ : /^[-•]\s*/;
   const lines = String(text || "")
     .split(/\n+/)
     .map((line) => line.trim())
     .filter(Boolean)
-    .map((line) => line.replace(/^(?:\d+[.)]|[-•])\s*/, ""));
+    .map((line) => line.replace(marker, ""));
 
   if (!lines.length) return `<p>${escapeHtml(fallback)}</p>`;
   const tagName = className === "step-list" ? "ol" : "ul";
@@ -450,6 +498,8 @@ function renderLineList(text, className, fallback) {
 }
 
 function renderDetail(recipe) {
+  if (originalUrl) URL.revokeObjectURL(originalUrl);
+  originalUrl = null;
   if (!recipe) {
     elements.recipeDetail.innerHTML = `
       <div class="detail-empty">
@@ -485,9 +535,12 @@ function renderDetail(recipe) {
       <h3>만드는 방법</h3>
       ${renderLineList(recipe.steps, "step-list", "조리 방법 메모 없음")}
     </section>
+    ${recipe.photoKey ? '<details class="detail-section original-photo"><summary>원본 사진</summary></details>' : ""}
+    ${recipe.review ? `<section class="detail-section"><h3>AI 확인 사항</h3><p>${escapeHtml(recipe.review)}</p></section>` : ""}
+    ${recipe.transcript ? `<details class="detail-section"><summary>처음 인식한 원문</summary><p>${escapeHtml(recipe.transcript)}</p></details>` : ""}
     ${recipe.preference ? `<section class="detail-section"><h3>아기 반응</h3><p>${escapeHtml(recipe.preference)}</p></section>` : ""}
     ${
-      recipe.sourceUrl
+      /^https?:\/\//i.test(recipe.sourceUrl)
         ? `<section class="detail-section"><h3>원본 링크</h3><div class="link-list"><a class="link-chip" href="${escapeAttribute(recipe.sourceUrl)}" target="_blank" rel="noreferrer">${escapeHtml(recipe.sourceUrl)}</a></div></section>`
         : ""
     }
@@ -503,6 +556,8 @@ function renderDetail(recipe) {
     }
   `;
 
+  const panel = elements.recipeDetail.querySelector(".original-photo");
+  if (panel) panel.ontoggle = () => displayOriginal(panel, recipe.photoKey);
   document.querySelector("#editSelectedButton").addEventListener("click", () => fillForm(recipe));
   document.querySelector("#deleteSelectedButton").addEventListener("click", () => deleteRecipe(recipe.id));
 }
@@ -521,21 +576,22 @@ function parsePurchaseLinks(text) {
     .filter((item) => item.url);
 }
 
-function deleteRecipe(id) {
+async function deleteRecipe(id) {
   const target = state.recipes.find((recipe) => recipe.id === id);
   if (!target || !confirm(`"${target.title}"을 삭제할까요?`)) return;
-  state.recipes = state.recipes.filter((recipe) => recipe.id !== id);
+  try {
+    await persist(state.recipes.filter(recipe => recipe.id !== id));
+  } catch (e) { return alert(e.message); }
   state.selectedId = "";
-  saveRecipes();
   render();
+  if (target.photoKey) photoStore("delete", target.photoKey).catch(() => alert("원본 사진 삭제 실패"));
   if (elements.recipeId.value === id) resetForm();
 }
 
-function toggleFavorite(id) {
-  const recipe = state.recipes.find((item) => item.id === id);
-  if (!recipe) return;
-  recipe.favorite = !recipe.favorite;
-  saveRecipes();
+async function toggleFavorite(id) {
+  try {
+    await persist(state.recipes.map(r => r.id === id ? { ...r, favorite: !r.favorite } : r));
+  } catch (e) { return alert(e.message); }
   render();
 }
 
@@ -553,13 +609,21 @@ function exportRecipes() {
 
 function importRecipes(file) {
   const reader = new FileReader();
-  reader.addEventListener("load", () => {
+  reader.addEventListener("load", async () => {
     try {
       const parsed = JSON.parse(String(reader.result));
       if (!Array.isArray(parsed)) throw new Error("JSON array expected");
-      state.recipes = parsed.map(normalizeRecipe);
-      state.selectedId = state.recipes[0]?.id || "";
-      saveRecipes();
+      const known = new Set(state.recipes.map(r => r.id));
+      const added = parsed.map(normalizeRecipe).filter(r => {
+        if (known.has(r.id)) return false;
+        known.add(r.id);
+        delete r.photoKey;
+        return true;
+      });
+      if (!added.length) return alert("추가할 레시피가 없습니다.");
+      if (!confirm("사진 없이 " + added.length + "개를 추가할까요? 기존 기록은 유지됩니다.")) return;
+      await persist([...added, ...state.recipes]);
+      state.selectedId = added[0].id;
       render();
       resetForm();
     } catch {
@@ -574,6 +638,10 @@ function normalizeRecipe(recipe) {
   return {
     id: recipe.id || crypto.randomUUID(),
     title: recipe.title || "제목 없음",
+    photoKey: typeof recipe.photoKey === "string" ? recipe.photoKey : undefined,
+    review: typeof recipe.review === "string" ? recipe.review : "",
+    transcript: recipe.transcript || recipe.ocrText || "",
+    rawText: typeof recipe.rawText === "string" ? recipe.rawText : recipe.transcript || recipe.ocrText || "",
     type: ["한그릇", "반찬", "메인메뉴", "시판"].includes(recipe.type) ? recipe.type : "한그릇",
     source: ["내 레시피", "인스타그램", "블로그", "구매 링크"].includes(recipe.source)
       ? recipe.source
@@ -618,19 +686,42 @@ function escapeAttribute(value) {
   return escapeHtml(value).replaceAll("`", "&#096;");
 }
 
-elements.form.addEventListener("submit", (event) => {
+elements.form.addEventListener("submit", async (event) => {
   event.preventDefault();
   const recipe = getFormData();
   if (!recipe.title) return;
 
-  const index = state.recipes.findIndex((item) => item.id === recipe.id);
-  if (index >= 0) {
-    state.recipes[index] = recipe;
-  } else {
-    state.recipes.unshift(recipe);
+  if (activeAnalysis || elements.form.inert) return;
+  const file = elements.captureFile.files?.[0];
+  const oldKey = recipe.photoKey;
+  if (file) {
+    elements.form.inert = true;
+    recipe.photoKey = crypto.randomUUID();
+    try {
+      await photoStore("put", recipe.photoKey, file);
+    } catch {
+      alert("사진을 저장하지 못했습니다. 연결과 저장 공간을 확인해 주세요.");
+      return;
+    } finally {
+      elements.form.inert = false;
+    }
   }
+  const index = state.recipes.findIndex((item) => item.id === recipe.id);
+  const next = state.recipes.slice();
+  if (index >= 0) next[index] = recipe;
+  else next.unshift(recipe);
+  elements.form.inert = true;
+  try {
+    await persist(next);
+  } catch (e) {
+    if (file && !cloudEnabled) photoStore("delete", recipe.photoKey).catch(() => {});
+    alert(e.message);
+    return;
+  } finally {
+    elements.form.inert = false;
+  }
+  if (file && oldKey) photoStore("delete", oldKey).catch(() => alert("이전 사진 삭제 실패"));
   state.selectedId = recipe.id;
-  saveRecipes();
   render();
   resetForm();
   closeEditorModal();
@@ -687,34 +778,45 @@ elements.importLinkButton.addEventListener("click", async () => {
 
 elements.captureFile.addEventListener("change", (event) => {
   const file = event.target.files?.[0];
+  if (file && (!["image/png", "image/jpeg", "image/webp"].includes(file.type) || file.size > 8000000)) {
+    clearCapturePreview();
+    setAnalysisStatus("8MB 이하 PNG, JPG, WebP 파일을 선택해 주세요.", "error");
+    return;
+  }
   showCapturePreview(file);
 });
 
-elements.runOcrButton.addEventListener("click", async () => {
+elements.editorModal.addEventListener("close", clearCapturePreview);
+elements.analyzeButton.addEventListener("click", async () => {
   const file = elements.captureFile.files?.[0];
-  if (!file) {
-    setOcrStatus("먼저 캡처 이미지를 선택해 주세요.", "error");
-    return;
-  }
-
-  elements.runOcrButton.disabled = true;
-  setOcrStatus("캡처에서 텍스트를 추출하는 중입니다.", "muted");
+  if (!file || !analysisAvailable || activeAnalysis) return;
+  const controller = new AbortController();
+  activeAnalysis = controller;
+  elements.analyzeButton.disabled = true;
+  elements.form.querySelector('[type="submit"]').disabled = true;
+  setAnalysisStatus("사진에서 레시피를 읽고 있어요.");
   try {
-    let payload;
-    try {
-      payload = await extractWithServer(file);
-    } catch {
-      setOcrStatus("브라우저에서 OCR을 준비하는 중입니다.", "muted");
-      payload = await extractInBrowser(file);
+    const payload = await analyzePhoto(file, controller.signal);
+    if (controller !== activeAnalysis || !elements.editorModal.open) return;
+    const fields = ["title", "ingredients", "steps"];
+    if ([...fields, "rawText"].some(key => elements[key].value.trim()) &&
+        !confirm("현재 제목, 재료, 조리법, 원문을 분석 결과로 교체할까요?")) {
+      setAnalysisStatus("기존 내용을 유지했습니다.");
+      return;
     }
-
-    elements.rawText.value = payload.rawText || "";
-    applyParsedRecipe(payload.recipe);
-    setOcrStatus(payload.message || "캡처에서 찾은 내용을 채웠습니다.", "success");
+    elements.rawText.dataset.original = payload.rawText;
+    elements.rawText.dataset.review = payload.review;
+    elements.rawText.value = payload.rawText;
+    for (const key of fields) elements[key].value = payload.recipe[key];
+    setAnalysisStatus(payload.review || "분석 완료 · 저장 전 수량과 단위를 확인해 주세요.", payload.review ? "error" : "success");
   } catch (error) {
-    setOcrStatus(`${error.message}`, "error");
+    if (!controller.signal.aborted) setAnalysisStatus(error.message, "error");
   } finally {
-    elements.runOcrButton.disabled = false;
+    if (controller === activeAnalysis) {
+      activeAnalysis = null;
+      elements.analyzeButton.disabled = false;
+      elements.form.querySelector('[type="submit"]').disabled = false;
+    }
   }
 });
 
@@ -770,5 +872,11 @@ elements.importFile.addEventListener("change", (event) => {
   event.target.value = "";
 });
 
-state.selectedId = state.recipes[0]?.id || "";
-render();
+if (cloudEnabled) {
+  document.querySelector("#gate").hidden = false;
+  startCloud();
+} else {
+  document.querySelector(".app-frame").hidden = false;
+  state.selectedId = state.recipes[0]?.id || "";
+  render();
+}

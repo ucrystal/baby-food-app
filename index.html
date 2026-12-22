@@ -7,7 +7,20 @@
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
-    <div class="app-frame">
+    <section id="gate" hidden>
+      <h1>내 유아식 보관함</h1>
+      <form id="login" hidden>
+        <label>이메일<input name="email" type="email" autocomplete="username" required /></label>
+        <button class="button button-primary">로그인 링크 받기</button>
+      </form>
+      <p id="loginStatus" role="status"></p>
+      <button id="resetSession" class="logout button" hidden>다시 연결</button>
+    </section>
+    <div class="app-frame" hidden>
+      <div id="account" hidden>
+        <button id="transfer" class="button" hidden>기존 기록 복사</button>
+        <button class="logout button">로그아웃</button>
+      </div>
       <header class="topbar">
         <div class="brand">
           <span class="brand-mark" aria-hidden="true">●</span>
@@ -127,21 +140,22 @@
                   <span class="capture-drop">
                     <span class="upload-mark" aria-hidden="true">＋</span>
                     <strong>스크린캡처 선택</strong>
-                    <small>PNG, JPG, HEIC</small>
+                    <small>PNG, JPG, WebP · 최대 8MB</small>
                   </span>
                 </label>
-                <input id="captureFileInput" class="capture-file-input" type="file" accept="image/*" />
+                <input id="captureFileInput" class="capture-file-input" type="file" accept="image/png,image/jpeg,image/webp" />
                 <figure id="capturePreview" class="capture-preview" hidden>
-                  <img id="capturePreviewImage" alt="업로드한 레시피 캡쳐 미리보기" />
+                  <img id="capturePreviewImage" alt="업로드한 레시피 캡처 미리보기" />
                   <figcaption id="capturePreviewName"></figcaption>
                 </figure>
-                <button class="button button-primary ocr-action" id="runOcrButton" type="button">사진에서 레시피 추출</button>
-                <span id="ocrStatus" class="import-status" role="status"></span>
+                <button class="button button-primary ai-action" id="analyzeButton" type="button" disabled>AI로 레시피 읽기</button>
+                <small class="analysis-notice">분석 시 사진 전체가 OpenAI로 전송되며 API 요금이 발생할 수 있어요.</small>
+                <span id="analysisStatus" class="import-status" role="status"></span>
 
                 <details class="compact-details raw-review">
                   <summary>추출된 원문 확인·수정</summary>
                   <div class="details-body">
-                    <textarea id="rawTextInput" rows="5" placeholder="OCR로 추출한 원문이 여기에 표시됩니다."></textarea>
+                    <textarea id="rawTextInput" rows="5" placeholder="레시피 원문"></textarea>
                     <button class="button button-muted" id="parseButton" type="button">수정한 원문 다시 정리</button>
                   </div>
                 </details>
@@ -152,7 +166,7 @@
                   <span class="step-index">2</span>
                   <div>
                     <h3>정리된 레시피 확인</h3>
-                    <p>OCR 결과를 확인하고 필요한 부분만 다듬어주세요.</p>
+                    <p>사진과 재료의 양, 단위, 시간을 대조해 주세요.</p>
                   </div>
                 </div>
 
@@ -234,7 +248,7 @@
 
               <div class="form-actions">
                 <button class="button button-muted" id="resetButton" type="button">초기화</button>
-                <button class="button button-primary" type="submit">저장</button>
+                <button class="button button-primary" type="submit">이 기기에 저장</button>
               </div>
             </form>
             </div>
@@ -261,7 +275,7 @@
       </article>
     </template>
 
-    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@7/dist/tesseract.min.js"></script>
+    <script src="./cloud.js"></script>
     <script src="./app.js"></script>
   </body>
 </html>

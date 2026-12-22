@@ -913,7 +913,14 @@ label {
   background: var(--canvas);
 }
 
-.ocr-action {
+.analysis-notice { color: var(--muted); font-size: 13px; line-height: 1.5; }
+.capture-preview, .recipe-form > * { min-width: 0; overflow-wrap: anywhere; }
+.capture-preview img { max-height: 36vh; }
+.original-photo img { display: block; width: 100%; margin-top: 12px; }
+.original-photo summary { cursor: pointer; color: var(--primary); }
+#analysisStatus { white-space: pre-wrap; line-height: 1.5; }
+
+.ai-action {
   width: 100%;
   min-height: 50px;
   font-size: 15px;
@@ -1122,3 +1129,8 @@ label {
     padding: 20px;
   }
 }
+#gate { width: min(360px, 90%); margin: 15vh auto; }
+#gate h1 { font-size: 22px; }
+#login { display: grid; gap: 18px; margin: 24px 0; }
+#login input { padding: 12px; border-radius: 8px; border: 1px solid var(--border-strong); }
+#account { display: flex; justify-content: flex-end; border-bottom: 1px solid var(--hairline-soft); }

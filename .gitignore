@@ -1,6 +1,8 @@
 .DS_Store
 __pycache__/
 *.py[cod]
+.env
+.env.*
 
 # 앱에서 사용하지 않는 로컬 디자인 참고 자료
 DESIGN-airbnb.md
