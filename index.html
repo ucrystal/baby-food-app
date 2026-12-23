@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>유아식 아카이브</title>
-    <link rel="stylesheet" href="./styles.css?v=20261223-2" />
+    <link rel="stylesheet" href="./styles.css?v=20261223-3" />
   </head>
   <body>
     <svg hidden style="display: none" xmlns="http://www.w3.org/2000/svg">
@@ -159,11 +159,11 @@
     </section>
     <div class="app-frame" hidden>
       <header class="topbar">
-        <div class="brand">
+        <button type="button" class="brand" id="homeButton" aria-label="내 레시피 보관함으로">
           <span class="logo"
             ><svg aria-hidden="true"><use href="#cooking-pot" /></svg></span
           >유아식 아카이브
-        </div>
+        </button>
         <button class="button button-primary" id="newRecipeButton">
           <svg aria-hidden="true"><use href="#image-plus" /></svg> 캡처로 추가
         </button>
@@ -507,6 +507,6 @@
     </template>
 
     <script src="./cloud.js?v=20261223-2"></script>
-    <script src="./app.js?v=20261223-2"></script>
+    <script src="./app.js?v=20261223-3"></script>
   </body>
 </html>

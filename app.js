@@ -552,6 +552,13 @@ function renderLineList(text, className, fallback) {
     .join("")}</${tagName}>`;
 }
 
+function returnToLibrary() {
+  document.body.classList.remove("reading");
+  window.scrollTo(0, 0);
+}
+
+document.querySelector("#homeButton").addEventListener("click", returnToLibrary);
+
 function renderDetail(recipe) {
   if (originalUrl) URL.revokeObjectURL(originalUrl);
   originalUrl = null;
@@ -608,7 +615,7 @@ function renderDetail(recipe) {
     }
   `;
 
-  document.querySelector("#back").onclick = () => document.body.classList.remove("reading");
+  document.querySelector("#back").onclick = returnToLibrary;
   const panel = elements.recipeDetail.querySelector(".original-photo");
   if (panel) panel.ontoggle = () => displayOriginal(panel, recipe.photoKey);
   document.querySelector("#editSelectedButton").addEventListener("click", () => fillForm(recipe));
