@@ -53,7 +53,6 @@ const state = {
   selectedId: "",
   query: "",
   typeFilter: "all",
-  sourceFilter: "all",
   likedOnly: false,
   favoriteOnly: false,
 };
@@ -81,7 +80,6 @@ const elements = {
   tags: document.querySelector("#tagsInput"),
   search: document.querySelector("#searchInput"),
   typeFilter: document.querySelector("#typeFilter"),
-  sourceFilter: document.querySelector("#sourceFilter"),
   likedOnlyFilter: document.querySelector("#likedOnlyFilter"),
   favoriteOnlyFilter: document.querySelector("#favoriteOnlyFilter"),
   recipeList: document.querySelector("#recipeList"),
@@ -441,10 +439,9 @@ function getFilteredRecipes() {
     .filter((recipe) => {
       const matchesQuery = !query || getSearchText(recipe).includes(query);
       const matchesType = state.typeFilter === "all" || recipe.type === state.typeFilter;
-      const matchesSource = state.sourceFilter === "all" || recipe.source === state.sourceFilter;
       const matchesLiked = !state.likedOnly || Boolean(recipe.preference.trim());
       const matchesFavorite = !state.favoriteOnly || Boolean(recipe.favorite);
-      return matchesQuery && matchesType && matchesSource && matchesLiked && matchesFavorite;
+      return matchesQuery && matchesType && matchesLiked && matchesFavorite;
     })
     .sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
 }
@@ -496,7 +493,7 @@ function renderList(recipes) {
     url.then(value => URL.revokeObjectURL(value)).catch(() => {});
   }
   allRecipes.setAttribute("aria-pressed", !state.favoriteOnly);
-  document.querySelector('[popovertarget="filters"]').classList.toggle("filtered", state.likedOnly || state.sourceFilter !== "all" || state.typeFilter !== "all");
+  document.querySelector('[popovertarget="filters"]').classList.toggle("filtered", state.likedOnly || state.typeFilter !== "all");
   if (!recipes.length) document.body.classList.remove("reading");
   elements.emptyState.innerHTML = state.recipes.length
     ? "<strong>조건에 맞는 레시피가 없어요.</strong><p>검색어나 필터를 바꿔보세요.</p>"
@@ -885,11 +882,6 @@ elements.search.addEventListener("input", (event) => {
 
 elements.typeFilter.addEventListener("change", (event) => {
   state.typeFilter = event.target.value;
-  render();
-});
-
-elements.sourceFilter.addEventListener("change", (event) => {
-  state.sourceFilter = event.target.value;
   render();
 });
 
