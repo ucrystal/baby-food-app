@@ -713,3 +713,5 @@ body:has(dialog[open]) {
   background: #ffe5cd;
   color: #a95019;
 }
+.shopping-link{margin-left:auto;color:var(--accent);font-weight:700;text-decoration:none;padding:9px 4px}
+.panel-header .shopping-link+button{margin-left:0}

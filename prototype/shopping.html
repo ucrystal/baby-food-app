@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>오늘 장보기 · 유아식 아카이브</title>
+<link rel="stylesheet" href="shopping.css">
+<body><svg style="display:none"><symbol id="cooking-pot" viewBox="0 0 24 24">
+        <path d="M2 12h20" />
+        <path d="M20 12v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8" />
+        <path d="m4 8 16-4" />
+        <path
+          d="m8.86 6.78-.45-1.81a2 2 0 0 1 1.45-2.43l1.94-.48a2 2 0 0 1 2.43 1.46l.45 1.8"
+        />
+      </symbol>
+<symbol id="soup" viewBox="0 0 24 24">
+        <path
+          d="M11.248 3c.273.1.808.53.747 1.36-.05.83-.938 1.2-.989 2.02-.06.78.333 1.24.727 1.62"
+        />
+        <path
+          d="M16.252 3c.268.1.794.53.745 1.36-.06.83-.923 1.2-.993 2.02-.05.78.338 1.24.725 1.62"
+        />
+        <path d="M19.5 12 22 6" />
+        <path
+          d="M4 12a1 1 0 0 0-.99 1.133A9 9 0 0 0 12 21a9 9 0 0 0 8.99-7.867A1 1 0 0 0 20 12z"
+        />
+        <path
+          d="M6.252 3c.268.1.794.53.745 1.36-.06.83-.923 1.2-.993 2.02-.05.78.338 1.24.735 1.62"
+        />
+        <path d="M7 21h10" />
+      </symbol>
+<symbol id="salad" viewBox="0 0 24 24">
+        <path
+          d="M19.496 12a2.5 2.5 0 0 0 .399-2.214A2 2 0 0 0 20.32 6.5 2 2 0 0 0 19 3a2 2 0 0 0-1.5.68 2 2 0 0 0-3.287.424 2.5 2.5 0 0 0-3.189 2.06A3 3 0 0 0 12 12l4-4"
+        />
+        <path
+          d="M4 12a1 1 0 0 0-.99 1.133A9 9 0 0 0 12 21a9 9 0 0 0 8.99-7.867A1 1 0 0 0 20 12z"
+        />
+        <path d="M7 21h10" />
+        <path d="M9.85 6.907A3.5 3.5 0 0 0 5.05 12" />
+      </symbol>
+<symbol id="utensils" viewBox="0 0 24 24">
+        <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" />
+        <path d="M7 2v20" />
+        <path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2zm0 0v7" />
+      </symbol>
+<symbol id="arrow-left" viewBox="0 0 24 24">
+        <path d="m12 19-7-7 7-7" />
+        <path d="M19 12H5" />
+      </symbol>
+<symbol id="carrot" viewBox="0 0 24 24">
+        <path
+          d="M15 16a1 1 0 0 0-7-7q-4 4-5.987 12.385a.5.5 0 0 0 .602.602Q11 20 15 16l-3-3"
+        />
+        <path d="M15 9q4 4 7 0-3-4-7 0 4-4 0-7-4 3 0 7" />
+        <path d="m8 15-2.58-2.58" />
+      </symbol></svg>
+<header><div><svg><use href="#cooking-pot"/></svg> 유아식 아카이브</div><small>샘플 보관함</small></header>
+<main><section id="library"><span class="label">오늘의 식탁</span><h1>메뉴 고르기</h1><div id="menus"></div></section>
+<section id="shopping" hidden><button id="back"><svg><use href="#arrow-left"/></svg> 메뉴 고르기</button><h1>오늘 장보기</h1><details id="selected"><summary></summary><p></p></details><div id="groups"></div></section></main>
+<footer hidden><button id="action"></button></footer><aside id="undo" role="status" hidden></aside>
+<script src="shopping.js"></script></body></html>
