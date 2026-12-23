@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>오늘 장보기 · 유아식 아카이브</title>
-<link rel="stylesheet" href="./prototype/shopping.css">
+<link rel="stylesheet" href="./prototype/shopping.css?v=2">
 <body><svg style="display:none"><symbol id="cooking-pot" viewBox="0 0 24 24">
         <path d="M2 12h20" />
         <path d="M20 12v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8" />
@@ -51,7 +51,7 @@
         <path d="M15 9q4 4 7 0-3-4-7 0 4-4 0-7-4 3 0 7" />
         <path d="m8 15-2.58-2.58" />
       </symbol></svg>
-<header><div><svg><use href="#cooking-pot"/></svg> 유아식 아카이브</div><small><a href="./index.html">보관함으로</a></small></header>
+<header><div><svg aria-hidden="true"><use href="#cooking-pot"/></svg> 유아식 아카이브</div><a class="archive-link" href="./index.html"><svg aria-hidden="true"><use href="#arrow-left"/></svg>보관함으로</a></header>
 <main><section id="library"><span class="label">오늘의 식탁</span><h1>메뉴 고르기</h1><p id="notice" role="status">보관함을 불러오는 중…</p><div id="menus"></div></section>
 <section id="shopping" hidden><button id="back"><svg><use href="#arrow-left"/></svg> 메뉴 고르기</button><h1>오늘 장보기</h1><details id="selected"><summary></summary><p></p></details><div id="groups"></div></section></main>
 <footer hidden><button id="action"></button></footer><aside id="undo" role="status" hidden></aside>

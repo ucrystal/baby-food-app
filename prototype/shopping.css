@@ -7,6 +7,12 @@ header{height:70px;padding:0 20px;border-bottom:1px solid #efe6e9;display:flex;a
 header div{display:flex;align-items:center;gap:9px;font-weight:750}
 svg{height:23px;width:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 header svg{color:#d72d51}
+.archive-link{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 12px;border-radius:7px;background:#fff0f3;color:#ac2445;font-size:14px;font-weight:660;text-decoration:none;white-space:nowrap;flex-shrink:0}
+.archive-link svg{width:18px;height:18px;color:currentColor;flex-shrink:0}
+.archive-link:hover{background:#ffe0e8}
+header:has(.archive-link){gap:8px}
+header:has(.archive-link) div{min-width:0;word-break:keep-all}
+header:has(.archive-link) div svg{flex-shrink:0}
 main{padding:30px 20px}
 small,.label,em{font-size:13px;font-weight:650;font-style:normal}
 small,.source,.empty,p{color:#675e69}
