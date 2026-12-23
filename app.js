@@ -926,6 +926,7 @@ if (cloudEnabled) {
   document.querySelector("#gate").hidden = false;
   startCloud();
 } else {
+  document.querySelector("#gate").hidden = true;
   document.querySelector(".app-frame").hidden = false;
   state.selectedId = state.recipes[0]?.id || "";
   render();

@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>유아식 아카이브</title>
-    <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./styles.css?v=20261223-2" />
   </head>
   <body>
     <svg hidden style="display: none" xmlns="http://www.w3.org/2000/svg">
@@ -133,7 +133,7 @@
       </symbol>
     </svg>
 
-    <section id="gate" hidden>
+    <section id="gate">
       <span class="logo"
         ><svg aria-hidden="true"><use href="#cooking-pot" /></svg
       ></span>
@@ -153,7 +153,8 @@
         <button class="button button-muted" type="submit">로그인 링크 받기</button>
         </details>
       </form>
-      <p id="loginStatus" role="status"></p>
+      <p id="loginStatus" role="status">보관함을 불러오는 중…</p>
+      <noscript>보관함을 열려면 JavaScript를 활성화해 주세요.</noscript>
       <button id="resetSession" class="logout button" hidden>다시 연결</button>
     </section>
     <div class="app-frame" hidden>
@@ -505,7 +506,7 @@
       </article>
     </template>
 
-    <script src="./cloud.js"></script>
-    <script src="./app.js"></script>
+    <script src="./cloud.js?v=20261223-2"></script>
+    <script src="./app.js?v=20261223-2"></script>
   </body>
 </html>

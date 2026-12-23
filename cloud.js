@@ -18,7 +18,10 @@ async function connectArchive() {
   const { data: { session }, error } = await cloud.auth.getSession();
   if (error) throw Error("로그인 상태를 확인하지 못했어요. 연결을 확인하고 다시 시도해 주세요.");
   if (session) await openArchive(session.user.id);
-  else document.querySelector("#login").hidden = false;
+  else {
+    document.querySelector("#login").hidden = false;
+    document.querySelector("#loginStatus").textContent = "";
+  }
 }
 
 async function openArchive(id) {
