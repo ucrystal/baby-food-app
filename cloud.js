@@ -8,11 +8,15 @@ let ownerId;
 
 async function connectArchive() {
   const { createClient } = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/+esm");
-  cloud = createClient(projectUrl, publishableKey);
-  cloud.auth.onAuthStateChange((event, session) => {
-    if (ownerId && session?.user.id !== ownerId) location.reload();
+  cloud = createClient(projectUrl, publishableKey, {
+    auth: { persistSession: true, autoRefreshToken: true },
   });
-  const { data: { session } } = await cloud.auth.getSession();
+  cloud.auth.onAuthStateChange((event, session) => {
+    const signedInElsewhere = event === "SIGNED_IN" && session && !document.querySelector("#login").hidden;
+    if (signedInElsewhere || (ownerId && session?.user.id !== ownerId)) location.reload();
+  });
+  const { data: { session }, error } = await cloud.auth.getSession();
+  if (error) throw Error("로그인 상태를 확인하지 못했어요. 연결을 확인하고 다시 시도해 주세요.");
   if (session) await openArchive(session.user.id);
   else document.querySelector("#login").hidden = false;
 }
@@ -66,6 +70,14 @@ async function transferLocal() {
   document.querySelector("#transfer").hidden = true;
 }
 
+function loginError(error) {
+  if (error?.code === "over_email_send_rate_limit") {
+    return "로그인 메일 발송 한도에 도달했어요. 이전에 로그인한 브라우저를 사용하거나 한 시간 뒤 다시 시도해 주세요.";
+  }
+  if (error?.status === 429) return "로그인 요청이 너무 많아요. 잠시 후 다시 시도해 주세요.";
+  return "메일을 보내지 못했어요. 이메일 주소와 인터넷 연결을 확인해 주세요.";
+}
+
 function startCloud() {
   const status = document.querySelector("#loginStatus");
   const login = document.querySelector("#login");
@@ -75,17 +87,47 @@ function startCloud() {
   };
   document.querySelectorAll(".logout").forEach(button => button.onclick = logout);
   document.querySelector("#transfer").onclick = () => transferLocal().catch(e => alert(e.message));
+  const google = document.querySelector("#googleLogin");
+  google.onclick = async () => {
+    if (google.disabled) return;
+    google.disabled = true;
+    status.textContent = "Google 계정 연결 중…";
+    try {
+      const { error } = await cloud.auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo: location.origin + location.pathname },
+      });
+      if (error) throw error;
+    } catch (error) {
+      status.textContent = "Google 로그인을 시작하지 못했어요. 잠시 후 다시 시도하거나 이메일로 로그인해 주세요.";
+      google.disabled = false;
+    }
+  };
   login.onsubmit = async event => {
     event.preventDefault();
+    const button = login.querySelector('button[type="submit"]');
+    if (button.disabled) return;
+    button.disabled = true;
     status.textContent = "연결 중…";
     try {
       const { error } = await cloud.auth.signInWithOtp({
         email: new FormData(login).get("email").trim(),
         options: { emailRedirectTo: location.origin + location.pathname },
       });
-      if (error) throw Error("메일을 보내지 못했습니다. 잠시 후 다시 시도해 주세요.");
-      status.textContent = "메일에서 로그인 링크를 열어 주세요.";
-    } catch (e) { status.textContent = e.message; }
+      if (error) throw error;
+      status.textContent = "이 브라우저에서 메일의 로그인 링크를 열어 주세요. 다음부터는 로그인이 유지돼요.";
+    } catch (e) {
+      status.textContent = loginError(e);
+      if (e?.status !== 429) {
+        button.disabled = false;
+        return;
+      }
+    }
+    button.textContent = "재요청 대기 중";
+    setTimeout(() => {
+      button.disabled = false;
+      button.textContent = "로그인 링크 받기";
+    }, 60000);
   };
   connectArchive().catch(e => {
     status.textContent = e.message;

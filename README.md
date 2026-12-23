@@ -14,7 +14,14 @@ http://127.0.0.1:8800/ 에서 연다. 서버는 로컬 사용 전용이다. 서�
 
 ## 클라우드 운영
 
-HTTPS에서는 cloud.js에 지정한 Supabase 프로젝트로 이메일 로그인한다. 관리자는 Auth에서 이메일 확인을 필수로 유지하고 URL Configuration의 Site URL과 Redirect URLs에 정확한 Pages 주소를 등록한다. 기본 발송 서비스의 수신자 제한을 확인한다. 소유자가 처음 이메일 인증을 마치면 DB 트리거가 비공개 보관함을 만든다. 그 뒤에는 신규 가입을 끈다.
+HTTPS에서는 cloud.js에 지정한 Supabase 프로젝트로 Google 로그인하며 이메일 로그인도 보조 수단으로 제공한다. 관리자는 Auth에서 이메일 확인을 필수로 유지하고 URL Configuration의 Site URL과 Redirect URLs에 정확한 Pages 주소를 등록한다. 소유자가 처음 이메일 인증을 마치면 DB 트리거가 비공개 보관함을 만든다. 기존 소유자와 같은 확인된 이메일로 Google 로그인하여 기존 계정을 사용한다. 신규 가입은 제한한다.
+
+Google 로그인 활성화:
+
+1. Google Auth Platform에서 웹 애플리케이션 OAuth 클라이언트를 만든다.
+2. 승인된 JavaScript 원본에 `https://ucrystal.github.io`, 승인된 리디렉션 URI에 `https://jnrgtevfvxgiptaxpgjs.supabase.co/auth/v1/callback`을 추가한다.
+3. Supabase Auth의 Google 공급자 설정에 Client ID와 Client Secret을 등록한다. Secret은 공개 저장소나 프런트엔드에 넣지 않는다.
+4. 기존 보관함 소유자와 동일한 Google 이메일로 로그인하고 기존 기록과 원본 사진에 접근되는지 확인한다. 검증 전에는 이메일 로그인 공급자를 비활성화하지 않는다.
 
 DB 초기화는 supabase/migrations 파일을 순서대로 적용하고 관리자만 archive_private.allowed_email에 소유자 주소 한 개를 등록한다. analyze 함수는 호출자 토큰으로 RLS가 적용된 archive_owner 행을 조회한 뒤에만 분석한다. OPENAI_API_KEY는 Edge Function Secrets에만 설정한다. 사용자 도메인 변경 시 APP_ORIGIN과 인증 URL을 갱신한다.
 

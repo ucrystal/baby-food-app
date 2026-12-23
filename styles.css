@@ -698,3 +698,19 @@ body:has(dialog[open]) {
 .recipe-form :is(input, textarea, select) {
   scroll-margin-block: 90px;
 }
+.email-fallback {
+  text-align: center;
+  color: var(--muted);
+}
+.email-fallback label {
+  margin-top: 16px;
+  text-align: left;
+}
+.email-fallback button {
+  width: 100%;
+  margin-top: 12px;
+}
+.type-snack .thumb {
+  background: #ffe5cd;
+  color: #a95019;
+}

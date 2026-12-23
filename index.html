@@ -139,6 +139,9 @@
       ></span>
       <h1>내 유아식 보관함</h1>
       <form id="login" hidden>
+        <button id="googleLogin" class="button button-primary" type="button">Google로 로그인</button>
+        <details class="email-fallback">
+          <summary>이메일로 로그인</summary>
         <label
           >이메일<input
             placeholder="name@example.com"
@@ -147,7 +150,8 @@
             autocomplete="username"
             required
         /></label>
-        <button class="button button-primary">로그인 링크 받기</button>
+        <button class="button button-muted" type="submit">로그인 링크 받기</button>
+        </details>
       </form>
       <p id="loginStatus" role="status"></p>
       <button id="resetSession" class="logout button" hidden>다시 연결</button>
@@ -217,6 +221,7 @@
                     <option value="반찬">반찬</option>
                     <option value="메인메뉴">메인메뉴</option>
                     <option value="시판">시판</option>
+                    <option value="간식">간식</option>
                   </select>
                 </label>
                 <label>
@@ -373,7 +378,6 @@
                     />
                   </label>
 
-                  <div class="form-grid">
                     <label>
                       <span class="field-label">유형</span>
                       <select id="typeInput" required>
@@ -381,18 +385,10 @@
                         <option value="반찬">반찬</option>
                         <option value="메인메뉴">메인메뉴</option>
                         <option value="시판">시판</option>
+                        <option value="간식">간식</option>
                       </select>
                     </label>
-                    <label>
-                      <span class="field-label">출처</span>
-                      <select id="sourceInput" required>
-                        <option value="내 레시피">내 레시피</option>
-                        <option value="인스타그램">인스타그램</option>
-                        <option value="블로그">블로그</option>
-                        <option value="구매 링크">구매 링크</option>
-                      </select>
-                    </label>
-                  </div>
+                    <input id="sourceInput" type="hidden" value="내 레시피" />
 
                   <label>
                     <span class="field-label">재료</span>

@@ -699,7 +699,7 @@ function normalizeRecipe(recipe) {
     review: typeof recipe.review === "string" ? recipe.review : "",
     transcript: recipe.transcript || recipe.ocrText || "",
     rawText: typeof recipe.rawText === "string" ? recipe.rawText : recipe.transcript || recipe.ocrText || "",
-    type: ["한그릇", "반찬", "메인메뉴", "시판"].includes(recipe.type) ? recipe.type : "한그릇",
+    type: ["한그릇", "반찬", "메인메뉴", "시판", "간식"].includes(recipe.type) ? recipe.type : "한그릇",
     source: ["내 레시피", "인스타그램", "블로그", "구매 링크"].includes(recipe.source)
       ? recipe.source
       : "내 레시피",
@@ -720,6 +720,7 @@ function getTypeClass(type) {
     반찬: "type-side",
     메인메뉴: "type-main",
     시판: "type-store",
+    간식: "type-snack",
   }[type] || "";
 }
 
